@@ -1,0 +1,84 @@
+/* Tiltwake site. Colours from the app: Primary (Assets.xcassets, #4B3FD6 / #8F86FF) and the
+   indigo-to-night of the store screenshots, with the icon's sunrise orange as the warm accent.
+   Dark only, like LookUp. System fonts, so nothing loads from other sites. */
+:root {
+  color-scheme: dark;
+  --black: #07061A; --night: #14113F; --indigo: #2B2580; --primary: #4B3FD6; --primary-hi: #8F86FF;
+  --glass: rgba(255, 255, 255, 0.06); --line: rgba(255, 255, 255, 0.1);
+  --white: #F5F4FF; --grey: #ABA8C8; --grey-dim: #6E6B8E;
+  --sun: #F08A3C;
+}
+* { box-sizing: border-box; }
+html { background: var(--black); }
+body {
+  margin: 0; min-height: 100vh; color: var(--white);
+  background: linear-gradient(180deg, var(--indigo) 0%, var(--night) 380px, var(--black) 900px) no-repeat;
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; overflow-wrap: break-word; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+header img { width: 40px; height: 40px; border-radius: 10px; }
+header > a { color: var(--white); text-decoration: none; font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+header nav { margin-left: auto; display: flex; gap: 18px; font-size: 15px; }
+header nav a { color: var(--grey); text-decoration: none; }
+header nav a:hover, header nav a[aria-current] { color: var(--white); }
+.hero { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 0 60px rgba(240, 138, 60, 0.3); }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sun); margin: 24px 0 0; }
+h1 { font-size: 38px; line-height: 1.12; margin: 12px 0 10px; letter-spacing: -0.025em; font-weight: 700; }
+h2 { font-size: 20px; margin: 32px 0 8px; font-weight: 600; }
+.lede { font-size: 19px; color: var(--grey); margin: 0 0 8px; }
+.muted, .small { color: var(--grey); }
+.small { font-size: 15px; margin: 12px 0 0; }
+.card { background: var(--glass); border: 1px solid var(--line); border-radius: 22px; padding: 20px 22px; margin: 24px 0; }
+a { color: var(--primary-hi); }
+ul { padding-left: 1.2em; }
+li { margin: 6px 0; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn { display: inline-block; padding: 10px 18px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--glass); color: var(--white); text-decoration: none; font-weight: 600; }
+.store { display: inline-flex; flex-direction: column; justify-content: center; min-width: 168px; margin-top: 24px;
+  padding: 10px 18px; border-radius: 14px; background: var(--primary); color: #fff; text-decoration: none;
+  font-weight: 600; font-size: 17px; line-height: 1.2; }
+.store small { font-size: 11px; font-weight: 500; opacity: 0.8; }
+.store.soon { background: transparent; border: 1.5px solid rgba(245, 244, 255, 0.35); }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--grey-dim); }
+footer a { color: var(--grey); }
+
+/* Home showcase: real app screens play through, in sync with the three steps. */
+main:has(.split) { max-width: 980px; }
+.split { display: grid; gap: 36px; align-items: center; }
+@media (min-width: 760px) { .split { grid-template-columns: 1fr 280px; gap: 56px; } h1 { font-size: 46px; } }
+.steps { list-style: none; padding: 0; margin: 24px 0 0; counter-reset: step; }
+.steps li { counter-increment: step; display: flex; gap: 12px; align-items: baseline; margin: 0; padding: 6px 0;
+  color: var(--grey-dim); animation: step 9s infinite; }
+.steps li::before { content: "0" counter(step); font-size: 13px; }
+.phone { margin: 0 auto; width: min(280px, 72vw); padding: 10px; border-radius: 46px; background: #000;
+  box-shadow: 0 0 0 1px var(--line), 0 0 80px rgba(75, 63, 214, 0.45); }
+.screen { position: relative; aspect-ratio: 517 / 1130; border-radius: 36px; overflow: hidden; background: #fff; }
+.screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; animation: frame 9s infinite both; }
+.screen > :nth-child(2), .steps li:nth-child(2) { animation-delay: 3s; }
+.screen > :nth-child(3), .steps li:nth-child(3) { animation-delay: 6s; }
+@keyframes frame {
+  0% { opacity: 0; transform: scale(1.03); }
+  5%, 31% { opacity: 1; transform: scale(1); }
+  36%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes step {
+  0%, 31% { color: var(--white); }
+  36%, 100% { color: var(--grey-dim); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen > img, .steps li { animation: none; }
+  .screen > :nth-child(3) { opacity: 1; }
+  .steps li { color: var(--white); }
+}
+
+/* Feature tiles under the showcase. */
+.grid { list-style: none; padding: 0; display: grid; gap: 14px; margin: 16px 0 0; }
+@media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+.grid li { margin: 0; padding: 18px 20px; background: var(--glass); border: 1px solid var(--line); border-radius: 18px; color: var(--grey); font-size: 16px; line-height: 1.5; }
+.grid strong { display: block; color: var(--white); font-size: 17px; margin-bottom: 4px; }
+section > h2 { font-size: 28px; letter-spacing: -0.015em; margin-top: 64px; }
+.end { text-align: center; margin-top: 72px; }
+.end h2 { font-size: 32px; margin: 0; }
