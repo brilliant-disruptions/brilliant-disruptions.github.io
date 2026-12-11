@@ -89,7 +89,7 @@ a{{color:inherit}}
 .beliefs h3{{margin:0 0 14px;font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-0.04em;font-size:clamp(28px,3vw,42px);line-height:1.04}}
 .beliefs article p:last-child{{margin:0;font-size:16px;line-height:1.6;color:#A39E94}}
 
-.builds{{height:720vh;--poster:0}}
+.builds{{--poster:0}}
 .builds .stage{{background:#0A0A0B;--sw:min(1080px,80vw);--gap:3vw;--step:calc(var(--sw) + var(--gap))}}
 .builds .bg{{position:absolute;inset:0;background:url({IMG}quarry-sm.jpg) 50% 70%/cover no-repeat;opacity:0.32;filter:blur(2px)}}
 .builds .shade{{position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B 0%,rgba(10,10,11,0.6) 30%,rgba(10,10,11,0.75) 100%)}}
@@ -120,7 +120,7 @@ a{{color:inherit}}
 .slab .copy,.slab .vis{{position:relative;z-index:2}}
 .slab .seam{{z-index:3}}
 .slab .dim{{z-index:4}}
-.shot.nudge{{translate:calc(var(--sw) * -0.12) 0}}
+.shots.nudge{{translate:calc(var(--sw) * -0.12) 0}}
 .has-scene .win{{background:rgba(17,16,16,0.88);border-color:rgba(242,238,230,0.14);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}}
 .has-scene .win .bar{{border-bottom-color:rgba(242,238,230,0.1)}}
 .has-scene .win .bar span{{background:rgba(28,26,24,0.8)}}
@@ -136,10 +136,9 @@ a{{color:inherit}}
 .row{{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#191816}}
 .row.muted{{color:#8F897E}}
 .row .lock{{display:inline-flex;align-items:center;gap:6px;color:{OR}}}
-.hot{{padding:14px;border-radius:12px;background:rgba(255,79,31,0.12);border:1px solid {OR}}}
 .btn{{display:inline-block;padding:8px 14px;border-radius:999px;font-size:12px;border:1px solid #3A3733}}
 .btn.primary{{border-color:{OR};background:{OR};color:#150500;font-weight:700}}
-.ticks{{position:absolute;left:24px;right:24px;bottom:4%;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;font-size:12px;font-weight:600;letter-spacing:0.04em}}
+.ticks{{position:absolute;left:24px;right:24px;bottom:4%;margin:0;padding:0;list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;font-size:12px;font-weight:600;letter-spacing:0.04em}}
 .ticks li{{padding-top:10px;border-top:2px solid #2E2C29;color:#6E6A63}}
 @media (max-height:760px) and (min-width:761px){{.sm-hide{{display:none !important}}}}
 @media (max-width:480px){{.products-link{{display:none}}}}
@@ -351,33 +350,17 @@ launch = win('Launch System · Spring launch', step('Market research', 'Research
              step('Launch assets', 'Creative agent', 'Queued') + step('Schedule and publish', 'Launch agent', 'Queued', cls='sm-hide'))
 
 
-def feed(text, state, colour='#A39E94', cls=''):
-    return f'<div class="row {cls}"><span>{text}</span><span style="font-size: 12px; color: {colour}; white-space: nowrap">{state}</span></div>'
-
-
-jarvis = win('JARVIS · Operations', '<p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8F897E">Today</p>' +
-             feed('Reconciled 214 invoices', 'Done', '#6FCF8E') + feed('Renewed 3 vendor contracts', 'Done', '#6FCF8E', 'sm-hide') +
-             '<div class="hot"><b style="font-weight: 600">Drafted 5 overdue-payment reminders</b><p style="margin: 6px 0 12px; font-size: 12px; color: #C9C4B9">Ready to send. Nothing goes out without you.</p><span class="btn primary">Approve and send</span> <span class="btn">Review</span></div>' +
-             feed('Payroll export scheduled for Friday', 'Queued', cls='sm-hide'))
-
-bars = ''.join(f'<span style="flex: 1; height: {h}%; border-radius: 6px 6px 2px 2px; background: {OR if i == 4 else "#3A3733"}"></span>' for i, h in enumerate([38, 52, 46, 70, 92, 30, 24]))
-
-
-def team(name, pct, cls=''):
-    return f'<div class="{cls}" style="display: grid; grid-template-columns: 90px 1fr 40px; align-items: center; gap: 10px"><span>{name}</span><span style="height: 8px; border-radius: 4px; background: #24221F"><span style="display: block; width: {pct}%; height: 100%; border-radius: 4px; background: #E6E1D6"></span></span><span style="text-align: right; color: #A39E94">{pct}%</span></div>'
-
-
-tokenwatch = win('TokenWatch · This week', f'''<div style="display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px"><div><p style="margin: 0; font-size: 11px; color: #8F897E">Team usage</p><p style="margin: 2px 0 0; font-family: Archivo, sans-serif; font-weight: 900; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em">1.84M <span style="font-size: 0.45em; color: #A39E94">tokens</span></p></div><span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(255,79,31,0.14); color: {OR}; font-size: 11px; font-weight: 600">{LOCK} No conversation access</span></div>
-<div style="display: flex; align-items: end; gap: 8px; height: clamp(60px, 12vh, 120px)">{bars}</div>
-{team('Engineering', 51)}{team('Design', 34)}{team('Operations', 15, 'sm-hide')}''')
-
-
 def shot(src, alt, tilt=-12, extra='', cls=''):
     return f'<img class="shot{" " + cls if cls else ""}" src="{src}" alt="{alt}" width="600" height="1303" loading="lazy" decoding="async" style="transform: rotateY({tilt}deg); {extra}">'
 
 
-def shots(*imgs):
-    return '<div class="shots">' + ''.join(imgs) + '</div>'
+def shots(*imgs, cls=''):
+    return f'<div class="shots{" " + cls if cls else ""}">' + ''.join(imgs) + '</div>'
+
+
+def pair(back, back_alt, front, front_alt, cls=''):
+    # two real screens of the app, one turned behind the other
+    return shots(shot(back, back_alt, 16, 'margin-right: -6vw; translate: 0 4%'), shot(front, front_alt, -12, 'position: relative'), cls=cls)
 
 
 BUILDS = [
@@ -385,25 +368,28 @@ BUILDS = [
      ['A semantic layer: one agreed definition for every metric', 'Role-based access built in, not bolted on'], clearance, None),
     ('Teams', 'Marketing', 'In development', 'Launch System', 'An agent team runs the launch. People approve at the gates.',
      ['Research, positioning, assets and scheduling, handled by agents', 'Nothing ships past a gate without a person'], launch, None),
-    ('Teams', 'Operations', 'In development', 'JARVIS', 'Agents do the work. The human approves. The machine operates.',
-     ['Routine operations run themselves', 'Every outbound action waits for approval'], jarvis, 'projects/jarvis/'),
-    ('Teams', 'AI usage', 'Live', 'TokenWatch', "Your team's Claude usage, live. No conversation access. Ever.",
-     ['Usage by person and team, as it happens', 'Reads usage numbers only, never conversations'], tokenwatch, 'projects/tokenwatch/'),
     ('People', 'Weddings', '', 'Woven', 'Every wedding update in one place.',
-     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], shots(shot(f'{IMG}woven.jpg', 'Woven: the guest list and RSVP screen', cls='nudge')), None),
+     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], pair(f'{IMG}woven-home.jpg', 'Woven: the couple\'s home screen, with the guest list and RSVPs',
+          f'{IMG}woven-day.jpg', 'Woven on the day itself: what is happening now and what comes next', 'nudge'), None),
     ('People', 'Sky', '', 'LookUp', 'Sky alerts, just in time.',
-     ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], shots(shot(f'{IMG}lookup.jpg', 'LookUp: an alert for an ISS flyover tonight')), None),
+     ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], pair(f'{IMG}lookup-tonight.jpg', 'LookUp: when to go out tonight and where to look',
+          f'{IMG}lookup-sky.jpg', 'LookUp: the sky map, with the planets up tonight'), None),
     ('People', 'Faith', '', 'Moedim', 'Shabbat and the feasts, where you are.',
-     ['The Hebrew date and prayer times for your location', 'Reminders before candle lighting'], shots(shot(f'{IMG}moedim.jpg', 'Moedim: this Shabbat, with prayer times and candle lighting')), None),
+     ['The Hebrew date and prayer times for your location', 'Reminders before candle lighting'], pair(f'{IMG}moedim-today.jpg', 'Moedim: today, with the Hebrew date, prayer times and candle lighting',
+          f'{IMG}moedim-feasts.jpg', 'Moedim: the feasts and seasons of the year'), None),
     ('People', 'Mornings', '', 'Tiltwake', "The alarm you can't sleep through.",
      ['Rings through Silent and Focus', 'Tilt your phone through a maze to stop it'],
-     shots(shot('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm', 16, 'margin-right: -6vw; translate: 0 4%'),
-           shot('tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', -12, 'position: relative')), 'tiltwake/'),
+     pair('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm',
+          'tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm'), 'tiltwake/'),
 ]
 # a Nano Banana render behind each build that has one: a stone-and-magma setting, never a fake screen
-SCENES = {'Clearance': 'clearance', 'Launch System': 'launch', 'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
+SCENES = {'Clearance': 'clearance', 'Launch System': 'launch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
 N = len(BUILDS)
-INTRO, DWELL, MOVE = 5.0, 7.0, 5.5
+# in vh of scroll: the run-in, each build held in focus, the move to the next, and the run-out
+INTRO_VH, DWELL_VH, MOVE_VH, TAIL_VH = 36, 50.4, 39.6, 3.6
+BUILDS_VH = INTRO_VH + N * DWELL_VH + (N - 1) * MOVE_VH + TAIL_VH
+INTRO, DWELL, MOVE = (v * 100 / BUILDS_VH for v in (INTRO_VH, DWELL_VH, MOVE_VH))
+css += f'.builds{{height:{BUILDS_VH:.0f}vh}}\n'
 EASE = 'animation-timing-function:cubic-bezier(.7,0,.3,1)'
 focus = []
 t = INTRO
@@ -416,7 +402,8 @@ for k, (a, b) in enumerate(focus):
 track.append(('100%', f'transform:translateX(calc(var(--step) * -{N - 1}))'))
 css += kf('bTrack', track)
 css += kf('bHead', [('0%', 'opacity:0;transform:translateY(24px)'), ('4%,100%', 'opacity:1;transform:none')])
-half = (focus[3][1] + focus[4][0]) / 2
+first_people = next(k for k, b in enumerate(BUILDS) if b[0] == 'People')
+half = (focus[first_people - 1][1] + focus[first_people][0]) / 2
 css += kf('bTeams', [('0%', 'opacity:0'), ('3%', 'opacity:1'), (f'{half - 1:.1f}%', 'opacity:1'), (f'{half + 1:.1f}%,100%', 'opacity:0')])
 css += kf('bPeople', [('0%', 'opacity:0'), (f'{half - 1:.1f}%', 'opacity:0'), (f'{half + 1:.1f}%,100%', 'opacity:1')])
 SIDE_IN = 'transform:rotateY(-26deg) translateZ(-180px) scale(0.92)'
@@ -514,7 +501,7 @@ body = f'''<div class="page">
 </section>
 <footer class="foot">
 <span class="brand">Brilliant Disruptions</span>
-<nav aria-label="Products"><a href="projects/tokenwatch/">TokenWatch</a><a href="projects/jarvis/">JARVIS</a><a href="tiltwake/">Tiltwake</a></nav>
+<nav aria-label="Products"><a href="tiltwake/">Tiltwake</a></nav>
 <div class="social">
 <a href="https://github.com/Brilliant-disruptions" target="_blank" rel="noopener noreferrer" aria-label="GitHub">{GH}</a>
 <a href="https://twitter.com/BrilliantDisrupt" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">{X}</a>
@@ -542,7 +529,7 @@ css += '.hero{height:620vh}.hero .stage{--top:26%;--rv:min(21vw,110px)}\n.acts{d
 css += '.cap{bottom:72px;right:24px}.hint{left:24px;right:auto;bottom:28px}\n.endline{bottom:calc(6% + 112px)}\n.chips{gap:8px}.chips span{padding:10px 14px;font-size:13px}\n'
 css += '.quarry{background-image:url(' + IMG + 'quarry-sm.jpg)}\n.statement{padding:96px 20px 80px}.beliefs{padding:0 20px 96px}\n'
 css += LIST.format(p='') + '.slab{grid-template-columns:minmax(0,1fr)}\n.builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}\n'
-css += '.shot.nudge{translate:none}\n.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
+css += '.shots.nudge{translate:none}\n.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
 STILL = '''{p}.hero{{height:auto}}
 {p}.hero .stage{{position:relative}}
 {p}.t{{animation-timeline:auto !important;animation-play-state:paused !important;animation-delay:calc(var(--poster) * -1ms) !important}}
