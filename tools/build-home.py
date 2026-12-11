@@ -115,6 +115,15 @@ a{{color:inherit}}
 .slab .go{{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:12px 18px;border-radius:999px;background:#F2EEE6;color:#0A0A0B;font-weight:600;font-size:14px;text-decoration:none;align-self:flex-start}}
 .slab .vis{{min-width:0;min-height:0}}
 .slab .dim{{position:absolute;inset:0;background:#0A0A0B;pointer-events:none}}
+.slab .scene{{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;pointer-events:none}}
+.slab.has-scene::before{{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#121110 0%,rgba(18,17,16,0.92) 26%,rgba(18,17,16,0.35) 52%,rgba(18,17,16,0) 72%),linear-gradient(0deg,rgba(18,17,16,0.7) 0%,rgba(18,17,16,0) 30%)}}
+.slab .copy,.slab .vis{{position:relative;z-index:2}}
+.slab .seam{{z-index:3}}
+.slab .dim{{z-index:4}}
+.has-scene .win{{background:rgba(17,16,16,0.88);border-color:rgba(242,238,230,0.14);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}}
+.has-scene .win .bar{{border-bottom-color:rgba(242,238,230,0.1)}}
+.has-scene .win .bar span{{background:rgba(28,26,24,0.8)}}
+.has-scene .row{{background:rgba(25,24,22,0.9)}}
 .shots{{display:flex;align-items:center;justify-content:center;height:100%;perspective:1200px}}
 .shot{{display:block;height:94%;width:auto;max-width:100%;aspect-ratio:600/1303;object-fit:cover;border-radius:26px;border:1px solid rgba(242,238,230,0.12);box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 60px rgba(255,79,31,0.18)}}
 .win{{height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#111010;border:1px solid #2E2C29;box-shadow:0 40px 80px rgba(0,0,0,0.55)}}
@@ -390,6 +399,8 @@ BUILDS = [
      shots(shot('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm', 16, 'margin-right: -6vw; translate: 0 4%'),
            shot('tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', -12, 'position: relative')), 'tiltwake/'),
 ]
+# a Nano Banana render behind each build that has one: a stone-and-magma setting, never a fake screen
+SCENES = {'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
 N = len(BUILDS)
 INTRO, DWELL, MOVE = 5.0, 7.0, 5.5
 EASE = 'animation-timing-function:cubic-bezier(.7,0,.3,1)'
@@ -432,8 +443,11 @@ for k, (grp, cat, st, name, line, pts, visual, link) in enumerate(BUILDS):
     pill = f'<span class="pill{" live" if st == "Live" else ""}">{st}</span>' if st else ''
     lis = ''.join(f'<li>{p}</li>' for p in pts)
     cta = f'<a class="go" href="{link}">See {name} →</a>' if link else ''
-    slabs += f'''<article class="t slab" style="animation-name: bS{k}" aria-labelledby="b{k}">
-<span class="t seam" aria-hidden="true" style="animation-name: bSeam{k}"></span>
+    sc = SCENES.get(name)
+    scene = (f'<img class="scene" src="{IMG}scene-{sc}.webp" srcset="{IMG}scene-{sc}-sm.webp 768w, {IMG}scene-{sc}.webp 1344w" '
+             f'sizes="(max-width: 760px) 100vw, min(1080px, 80vw)" alt="" width="1344" height="756" loading="lazy" decoding="async">\n') if sc else ''
+    slabs += f'''<article class="t slab{" has-scene" if sc else ""}" style="animation-name: bS{k}" aria-labelledby="b{k}">
+{scene}<span class="t seam" aria-hidden="true" style="animation-name: bSeam{k}"></span>
 <div class="copy">
 <p class="meta" style="margin: 0"><b>{k + 1:02d}</b><span>{grp} · {cat}</span>{pill}</p>
 <h3 id="b{k}" class="stone-text">{name}</h3>
@@ -526,7 +540,8 @@ css += '\n/* Phones: the hero keeps its sequence; the builds become a list */\n@
 css += '.hero{height:620vh}.hero .stage{--top:26%;--rv:min(21vw,110px)}\n.acts{display:none}\n.nav{padding:14px 18px}\n'
 css += '.cap{bottom:72px;right:24px}.hint{left:24px;right:auto;bottom:28px}\n.endline{bottom:calc(6% + 112px)}\n.chips{gap:8px}.chips span{padding:10px 14px;font-size:13px}\n'
 css += '.quarry{background-image:url(' + IMG + 'quarry-sm.jpg)}\n.statement{padding:96px 20px 80px}.beliefs{padding:0 20px 96px}\n'
-css += LIST.format(p='') + '.slab{grid-template-columns:minmax(0,1fr)}\n.builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}\n}\n'
+css += LIST.format(p='') + '.slab{grid-template-columns:minmax(0,1fr)}\n.builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}\n'
+css += '.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
 STILL = '''{p}.hero{{height:auto}}
 {p}.hero .stage{{position:relative}}
 {p}.t{{animation-timeline:auto !important;animation-play-state:paused !important;animation-delay:calc(var(--poster) * -1ms) !important}}
