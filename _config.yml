@@ -3,6 +3,7 @@
 # Liquid and fails, which stopped every deploy.
 exclude:
   - docs
+  - tools
   - jarvis-app/README.md
   - jarvis-app/CLAUDE.md
   - jarvis-app/AGENTS.md
