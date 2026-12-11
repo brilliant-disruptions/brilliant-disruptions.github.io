@@ -120,6 +120,7 @@ a{{color:inherit}}
 .slab .copy,.slab .vis{{position:relative;z-index:2}}
 .slab .seam{{z-index:3}}
 .slab .dim{{z-index:4}}
+.shot.nudge{{translate:calc(var(--sw) * -0.12) 0}}
 .has-scene .win{{background:rgba(17,16,16,0.88);border-color:rgba(242,238,230,0.14);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}}
 .has-scene .win .bar{{border-bottom-color:rgba(242,238,230,0.1)}}
 .has-scene .win .bar span{{background:rgba(28,26,24,0.8)}}
@@ -371,8 +372,8 @@ tokenwatch = win('TokenWatch · This week', f'''<div style="display: flex; align
 {team('Engineering', 51)}{team('Design', 34)}{team('Operations', 15, 'sm-hide')}''')
 
 
-def shot(src, alt, tilt=-12, extra=''):
-    return f'<img class="shot" src="{src}" alt="{alt}" width="600" height="1303" loading="lazy" decoding="async" style="transform: rotateY({tilt}deg); {extra}">'
+def shot(src, alt, tilt=-12, extra='', cls=''):
+    return f'<img class="shot{" " + cls if cls else ""}" src="{src}" alt="{alt}" width="600" height="1303" loading="lazy" decoding="async" style="transform: rotateY({tilt}deg); {extra}">'
 
 
 def shots(*imgs):
@@ -389,7 +390,7 @@ BUILDS = [
     ('Teams', 'AI usage', 'Live', 'TokenWatch', "Your team's Claude usage, live. No conversation access. Ever.",
      ['Usage by person and team, as it happens', 'Reads usage numbers only, never conversations'], tokenwatch, 'projects/tokenwatch/'),
     ('People', 'Weddings', '', 'Woven', 'Every wedding update in one place.',
-     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], shots(shot(f'{IMG}woven.jpg', 'Woven: the guest list and RSVP screen')), None),
+     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], shots(shot(f'{IMG}woven.jpg', 'Woven: the guest list and RSVP screen', cls='nudge')), None),
     ('People', 'Sky', '', 'LookUp', 'Sky alerts, just in time.',
      ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], shots(shot(f'{IMG}lookup.jpg', 'LookUp: an alert for an ISS flyover tonight')), None),
     ('People', 'Faith', '', 'Moedim', 'Shabbat and the feasts, where you are.',
@@ -400,7 +401,7 @@ BUILDS = [
            shot('tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', -12, 'position: relative')), 'tiltwake/'),
 ]
 # a Nano Banana render behind each build that has one: a stone-and-magma setting, never a fake screen
-SCENES = {'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
+SCENES = {'Clearance': 'clearance', 'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
 N = len(BUILDS)
 INTRO, DWELL, MOVE = 5.0, 7.0, 5.5
 EASE = 'animation-timing-function:cubic-bezier(.7,0,.3,1)'
@@ -541,7 +542,7 @@ css += '.hero{height:620vh}.hero .stage{--top:26%;--rv:min(21vw,110px)}\n.acts{d
 css += '.cap{bottom:72px;right:24px}.hint{left:24px;right:auto;bottom:28px}\n.endline{bottom:calc(6% + 112px)}\n.chips{gap:8px}.chips span{padding:10px 14px;font-size:13px}\n'
 css += '.quarry{background-image:url(' + IMG + 'quarry-sm.jpg)}\n.statement{padding:96px 20px 80px}.beliefs{padding:0 20px 96px}\n'
 css += LIST.format(p='') + '.slab{grid-template-columns:minmax(0,1fr)}\n.builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}\n'
-css += '.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
+css += '.shot.nudge{translate:none}\n.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
 STILL = '''{p}.hero{{height:auto}}
 {p}.hero .stage{{position:relative}}
 {p}.t{{animation-timeline:auto !important;animation-play-state:paused !important;animation-delay:calc(var(--poster) * -1ms) !important}}

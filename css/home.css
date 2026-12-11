@@ -82,6 +82,7 @@ a{color:inherit}
 .slab .copy,.slab .vis{position:relative;z-index:2}
 .slab .seam{z-index:3}
 .slab .dim{z-index:4}
+.shot.nudge{translate:calc(var(--sw) * -0.12) 0}
 .has-scene .win{background:rgba(17,16,16,0.88);border-color:rgba(242,238,230,0.14);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}
 .has-scene .win .bar{border-bottom-color:rgba(242,238,230,0.1)}
 .has-scene .win .bar span{background:rgba(28,26,24,0.8)}
@@ -287,6 +288,7 @@ a{color:inherit}
 .win{height:auto}
 .slab{grid-template-columns:minmax(0,1fr)}
 .builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}
+.shot.nudge{translate:none}
 .slab .scene{top:auto;height:64%;object-position:68% 50%}
 .slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}
 }
