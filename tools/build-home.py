@@ -401,7 +401,7 @@ BUILDS = [
            shot('tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', -12, 'position: relative')), 'tiltwake/'),
 ]
 # a Nano Banana render behind each build that has one: a stone-and-magma setting, never a fake screen
-SCENES = {'Clearance': 'clearance', 'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
+SCENES = {'Clearance': 'clearance', 'Launch System': 'launch', 'JARVIS': 'jarvis', 'TokenWatch': 'tokenwatch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
 N = len(BUILDS)
 INTRO, DWELL, MOVE = 5.0, 7.0, 5.5
 EASE = 'animation-timing-function:cubic-bezier(.7,0,.3,1)'
