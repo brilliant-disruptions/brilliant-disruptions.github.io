@@ -379,16 +379,16 @@ BUILDS = [
      ['Routine operations run themselves', 'Every outbound action waits for approval'], jarvis, 'projects/jarvis/'),
     ('Teams', 'AI usage', 'Live', 'TokenWatch', "Your team's Claude usage, live. No conversation access. Ever.",
      ['Usage by person and team, as it happens', 'Reads usage numbers only, never conversations'], tokenwatch, 'projects/tokenwatch/'),
+    ('People', 'Weddings', '', 'Woven', 'Every wedding update in one place.',
+     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], shots(shot(f'{IMG}woven.jpg', 'Woven: the guest list and RSVP screen')), None),
+    ('People', 'Sky', '', 'LookUp', 'Sky alerts, just in time.',
+     ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], shots(shot(f'{IMG}lookup.jpg', 'LookUp: an alert for an ISS flyover tonight')), None),
+    ('People', 'Faith', '', 'Moedim', 'Shabbat and the feasts, where you are.',
+     ['The Hebrew date and prayer times for your location', 'Reminders before candle lighting'], shots(shot(f'{IMG}moedim.jpg', 'Moedim: this Shabbat, with prayer times and candle lighting')), None),
     ('People', 'Mornings', '', 'Tiltwake', "The alarm you can't sleep through.",
      ['Rings through Silent and Focus', 'Tilt your phone through a maze to stop it'],
      shots(shot('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm', 16, 'margin-right: -6vw; translate: 0 4%'),
            shot('tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', -12, 'position: relative')), 'tiltwake/'),
-    ('People', 'Weddings', '', 'Woven', 'Every wedding update in one place.',
-     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], shots(shot(f'{IMG}woven.jpg', 'Woven: the guest list and RSVP screen')), None),
-    ('People', 'Faith', '', 'Moedim', 'Shabbat and the feasts, where you are.',
-     ['The Hebrew date and prayer times for your location', 'Reminders before candle lighting'], shots(shot(f'{IMG}moedim.jpg', 'Moedim: this Shabbat, with prayer times and candle lighting')), None),
-    ('People', 'Sky', '', 'LookUp', 'Sky alerts, just in time.',
-     ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], shots(shot(f'{IMG}lookup.jpg', 'LookUp: an alert for an ISS flyover tonight')), None),
 ]
 N = len(BUILDS)
 INTRO, DWELL, MOVE = 5.0, 7.0, 5.5
