@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Build the home page: index.html and css/home.css.
 
-The hero ("the fracture") and the builds section are scroll-driven CSS animations. Each animated
-element runs its own keyframes against the scroll position of its pinned section, so there are a
-few hundred keyframe blocks. They are generated here instead of written by hand: edit this file,
+The hero ("the fracture") is a scroll-driven CSS animation. Each animated element runs its own
+keyframes against the scroll position of the pinned hero, so there are a hundred or so keyframe
+blocks. Below the hero the page turns light and plain: the apps people can use come first, in each
+app's own colours and words (the words follow each app's playbook in Marketing MCP), then the two
+tools for teams, then how we work. They are generated here instead of written by hand: edit this file,
 then run it from the repository root and commit the two files it writes.
 
     python3 tools/build-home.py
@@ -14,8 +16,9 @@ Nano Banana 3 for this page.
 How the page behaves:
   * Browsers with scroll-driven animations (animation-timeline) get the full sequence.
   * Browsers without them, and anyone who asks for reduced motion, get a still: the hero shows its
-    finished frame and the builds become a plain list. This needs no JavaScript.
-  * Screens 760px wide or less get the hero sequence and the builds as a list.
+    finished frame. This needs no JavaScript.
+  * The hero is short on purpose (about four screens of scrolling) and its first frame carries a
+    "See our apps" link, so nobody has to watch the stone break to find out what we make.
 """
 import random
 from pathlib import Path
@@ -32,6 +35,90 @@ def kf(name, stops):
 
 def r(a, b):
     return round(random.uniform(a, b), 1)
+
+
+# ---------------------------------------------------------------- the light page below the hero
+# Plain CSS (no f-string): warm paper, a soft serif for headlines, big type, one card per app.
+LIGHT_CSS = '''
+.light{position:relative;z-index:2;margin-top:-36px;border-radius:36px 36px 0 0;background:#FBF7F0;color:#1D1B18;color-scheme:light;font-size:18px;line-height:1.6}
+.light h2,.light h3,.contact h2{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-0.02em;line-height:1.08;text-wrap:balance}
+.light p{text-wrap:pretty}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.kicker{margin:0 0 18px;font-size:15px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#C2410C}
+.hello{padding:clamp(88px,12vw,150px) 0 clamp(48px,7vw,84px);text-align:center}
+.hello h2{margin:0 auto 26px;max-width:15ch;font-size:clamp(44px,7.2vw,96px)}
+.hello .lede{margin:0 auto;max-width:36em;font-size:clamp(19px,1.9vw,23px);color:#4A453D}
+
+.apps{display:grid;gap:28px;padding-bottom:clamp(72px,9vw,120px)}
+.app{position:relative;overflow:hidden;border-radius:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);padding:clamp(28px,5vw,64px) clamp(24px,5vw,64px) 0;background:var(--bg);color:var(--fg,#1D1B18)}
+.app .copy{padding-bottom:clamp(28px,5vw,64px)}
+.app.flip .copy{order:2}
+.tag{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 18px;font-size:16px;color:var(--soft,#5B554B)}
+.tag b{padding:6px 14px;border-radius:999px;background:var(--chip,#1D1B18);color:var(--chip-fg,#FBF7F0);font-weight:700}
+.app h3{margin:0 0 18px;font-size:clamp(36px,4.6vw,60px)}
+.app .say{margin:0 0 22px;max-width:30em;font-size:clamp(18px,1.6vw,20px);color:var(--soft,#3F3A33)}
+.good{margin:0 0 30px;padding:0;list-style:none;display:grid;gap:10px;font-size:17px}
+.good li{display:flex;gap:12px;align-items:baseline}
+.good li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--dot,#C2410C);translate:0 -1px}
+.get{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.go{display:inline-block;padding:16px 26px;border-radius:999px;background:var(--chip,#1D1B18);color:var(--chip-fg,#FBF7F0);font-size:17px;font-weight:700;text-decoration:none;transition:transform .15s}
+.go:hover{transform:translateY(-2px)}
+.get .more{padding:10px 0;font-weight:600;color:inherit}
+.get .note{flex-basis:100%;margin:0;font-size:15px;color:var(--soft,#5B554B)}
+.soon{display:inline-block;padding:9px 16px;border-radius:999px;border:1.5px solid currentColor;font-size:15px;font-weight:600;opacity:0.8}
+.phones{align-self:end;display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,2vw,24px);height:clamp(380px,44vw,560px);padding:0 4px}
+.phones img{display:block;width:min(46%,270px);height:auto;border-radius:clamp(22px,2.6vw,34px);border:5px solid var(--bezel,#1D1B18);box-shadow:0 30px 60px -20px rgba(40,30,10,0.45)}
+.phones img+img{margin-top:clamp(36px,5vw,72px)}
+.woven{--bg:#EFE4D0}
+.moedim{--bg:linear-gradient(170deg,#D9E7F8 0%,#EADFCB 100%);--chip:#2A2550;--dot:#B7791F;--bezel:#2A2550}
+.lookup{--bg:radial-gradient(ellipse 90% 80% at 80% 10%,#22386F 0%,#0C1533 70%);--fg:#F1F4FF;--soft:#C3CCEA;--chip:#F1F4FF;--chip-fg:#0C1533;--dot:#8DE3A6;--bezel:#060B1E}
+.tiltwake{--bg:#E6E1FB;--chip:#3F33C8;--dot:#D6336C;--bezel:#241E6B}
+
+.teams{padding:clamp(72px,9vw,120px) 0;background:#F3ECDF}
+.teams h2,.how h2{margin:0 0 16px;font-size:clamp(34px,4.6vw,58px)}
+.teams .lede{margin:0 0 44px;max-width:34em;color:#4A453D}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+.tool{overflow:hidden;border-radius:28px;background:#FFFDF9;border:1px solid #E6DCCB}
+.tool img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cover}
+.tool div{padding:28px clamp(22px,3vw,34px) 34px}
+.tool .tag b{background:#1D1B18}
+.tool h3{margin:0 0 12px;font-size:clamp(26px,2.8vw,34px)}
+.tool p:last-child{margin:0;color:#4A453D}
+
+.how{padding:clamp(72px,9vw,120px) 0}
+.how h2{margin-bottom:44px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:36px 40px}
+.three article{padding-top:22px;border-top:3px solid #1D1B18}
+.three article:nth-child(2){border-color:#FF4F1F}
+.three h3{margin:0 0 12px;font-size:clamp(24px,2.4vw,30px)}
+.three p{margin:0;color:#4A453D}
+
+.contact{position:relative;z-index:2;padding:clamp(88px,11vw,140px) 24px clamp(72px,9vw,110px);text-align:center;background:#FF4F1F;color:#1F0A02}
+.contact h2{margin:0 auto 18px;font-size:clamp(48px,8vw,104px)}
+.contact .lede{margin:0 auto 34px;max-width:30em;font-size:clamp(19px,1.9vw,22px);line-height:1.5}
+.contact .mail{display:inline-block;background:#1D1B18;color:#FBF7F0;text-decoration:none;font-weight:700;font-size:clamp(17px,1.8vw,20px);padding:18px 30px;border-radius:999px}
+.contact .note{margin:18px 0 0;font-size:16px;color:#4A1808}
+.foot{position:relative;z-index:2;padding:40px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;font-size:15px;color:#A39E94;background:#0A0A0B}
+.foot .brand{font-weight:700;color:#F2EEE6}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+.foot nav a{padding:10px 0;text-decoration:none}
+.foot nav a:hover{color:#F2EEE6}
+.foot .social{margin-left:auto;display:flex;gap:4px}
+.foot .social a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.foot .social a:hover{color:#F2EEE6;background:#1C1A18}
+.foot small{width:100%;font-size:13px;color:#8A857B}
+@media (max-width:480px){.products-link{display:none}}
+@media (max-width:820px){
+.light{font-size:17px;border-radius:28px 28px 0 0;margin-top:-28px}
+.wrap{padding:0 16px}
+.app{grid-template-columns:minmax(0,1fr);border-radius:28px;gap:8px}
+.app .copy{padding-bottom:20px}
+.app.flip .copy{order:0}
+.phones{height:min(92vw,440px)}
+.phones img{width:min(47%,230px)}
+.go{width:100%;text-align:center}
+}
+'''
 
 
 # ---------------------------------------------------------------- base styles
@@ -60,7 +147,7 @@ a{{color:inherit}}
 @keyframes fill{{from{{background-position:100% 0}}to{{background-position:0 0}}}}
 @keyframes rise{{from{{opacity:0;transform:translateY(56px)}}to{{opacity:1;transform:none}}}}
 
-.hero{{height:800vh;--poster:0.97}}
+.hero{{height:460vh;--poster:0.97}}
 .hero .stage{{background:#0A0A0B;--fs:min(11.6vw,19vh);--top:12%;--rv:var(--fs)}}
 .quarry{{position:absolute;inset:-4%;background:url({IMG}quarry.jpg) 50% 46%/cover no-repeat;transform-origin:50% 44%}}
 .frag{{position:absolute;top:50%;translate:-50% -50%;height:auto}}
@@ -69,95 +156,17 @@ a{{color:inherit}}
 .nav a{{padding:12px 0;font-size:14px;font-weight:600;text-decoration:none}}
 .nav .brand{{margin-right:auto;font-size:16px;font-weight:700}}
 .nav .cta{{padding:12px 20px;border-radius:999px;background:{OR};color:#150500}}
-.acts{{position:absolute;right:24px;bottom:64px;z-index:12;margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase}}
-.cap{{position:absolute;left:24px;bottom:24px;z-index:12;max-width:380px}}
+.cap{{position:absolute;left:24px;bottom:28px;z-index:12;max-width:470px}}
 .cap p{{margin:0}}
-.hint{{position:absolute;right:24px;bottom:28px;z-index:12;margin:0;font-size:13px;color:#C9C4B9}}
-.endline{{position:absolute;left:24px;right:24px;bottom:calc(6% + 66px);z-index:12;margin:0;text-align:center;font-size:clamp(16px,1.6vw,22px);line-height:1.4;color:#E6E1D6}}
-.chips{{position:absolute;left:24px;right:24px;bottom:6%;z-index:12;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}}
-.chips span{{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;border:1px solid rgba(242,238,230,0.3);background:rgba(10,10,11,0.75);font-size:15px;font-weight:600}}
-.chips b{{color:{OR};font-weight:700}}
-
-.statement{{max-width:1100px;margin:0 auto;padding:140px 24px 120px}}
-.statement p{{margin:0;font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-0.04em;font-size:clamp(32px,5vw,72px);line-height:1.06;color:transparent;background:linear-gradient(90deg,#F2EEE6 50%,#3B3935 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text}}
-.beliefs{{max-width:1280px;margin:0 auto;padding:0 24px 140px}}
-.eyebrow{{margin:0 0 16px;font-size:13px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:{OR}}}
-.beliefs .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:40px 32px}}
-.beliefs article{{padding:28px 0 0;border-top:2px solid {OR}}}
-.beliefs article:nth-child(2){{border-color:#F2EEE6}}
-.beliefs .n{{margin:0 0 20px;font-size:13px;font-weight:600;color:#A39E94}}
-.beliefs h3{{margin:0 0 14px;font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-0.04em;font-size:clamp(28px,3vw,42px);line-height:1.04}}
-.beliefs article p:last-child{{margin:0;font-size:16px;line-height:1.6;color:#A39E94}}
-
-.builds{{--poster:0}}
-.builds .stage{{background:#0A0A0B;--sw:min(1080px,80vw);--gap:3vw;--step:calc(var(--sw) + var(--gap))}}
-.builds .bg{{position:absolute;inset:0;background:url({IMG}quarry-sm.jpg) 50% 70%/cover no-repeat;opacity:0.32;filter:blur(2px)}}
-.builds .shade{{position:absolute;inset:0;background:linear-gradient(180deg,#0A0A0B 0%,rgba(10,10,11,0.6) 30%,rgba(10,10,11,0.75) 100%)}}
-.builds .head{{position:absolute;left:24px;right:24px;top:6%;display:flex;align-items:end;justify-content:space-between;gap:24px}}
-.builds h2{{margin:0;font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(36px,min(4.6vw,8vh),72px);letter-spacing:-0.045em;line-height:0.95}}
-.builds .eyebrow{{margin-bottom:8px}}
-.chapter{{position:relative;margin:0;min-width:260px;height:1.4em;font-size:clamp(16px,1.4vw,20px);text-align:right;color:#C9C4B9}}
-.chapter span{{position:absolute;right:0;white-space:nowrap}}
-.track-wrap{{position:absolute;left:0;right:0;top:calc(6% + clamp(36px,min(4.6vw,8vh),72px) + 48px);bottom:calc(5% + 46px);perspective:1600px}}
-.track{{position:absolute;top:0;bottom:0;left:calc(50% - var(--sw) / 2);display:flex;gap:var(--gap);transform-style:preserve-3d}}
-.slab{{position:relative;flex:none;width:var(--sw);height:100%;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse 80% 90% at 80% 50%,#1F1612 0%,#121110 60%),#121110;border:1px solid #2A2826;display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr);gap:clamp(16px,3vw,48px);padding:clamp(22px,3vw,44px)}}
-.slab .seam{{position:absolute;left:0;right:0;top:0;height:3px;background:var(--magma) 0 0/300px auto,{OR};box-shadow:0 0 18px {OR};transform-origin:50% 0}}
-.slab .copy{{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}}
-.slab .meta{{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#A39E94}}
-.slab .meta b{{color:{OR}}}
-.pill{{padding:5px 11px;border-radius:999px;white-space:nowrap;border:1px solid rgba(242,238,230,0.25);color:#C9C4B9}}
-.pill.live{{border-color:{OR};background:{OR};color:#150500}}
-.slab h3{{margin:6px 0 0;font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(36px,min(4.4vw,9vh),76px);letter-spacing:-0.045em;line-height:0.95}}
-.slab .line{{margin:0;font-size:clamp(17px,1.5vw,22px);line-height:1.35;color:#F2EEE6}}
-.slab ul{{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:clamp(13px,1.05vw,15px);line-height:1.45;color:#A39E94}}
-.slab li{{display:flex;gap:10px}}
-.slab li::before{{content:"";flex:none;width:6px;height:6px;margin-top:0.55em;border-radius:50%;background:{OR}}}
-.slab .go{{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding:12px 18px;border-radius:999px;background:#F2EEE6;color:#0A0A0B;font-weight:600;font-size:14px;text-decoration:none;align-self:flex-start}}
-.slab .vis{{min-width:0;min-height:0}}
-.slab .dim{{position:absolute;inset:0;background:#0A0A0B;pointer-events:none}}
-.slab .scene{{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;pointer-events:none}}
-.slab.has-scene::before{{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#121110 0%,rgba(18,17,16,0.92) 26%,rgba(18,17,16,0.35) 52%,rgba(18,17,16,0) 72%),linear-gradient(0deg,rgba(18,17,16,0.7) 0%,rgba(18,17,16,0) 30%)}}
-.slab .copy,.slab .vis{{position:relative;z-index:2}}
-.slab .seam{{z-index:3}}
-.slab .dim{{z-index:4}}
-.shots.nudge{{translate:calc(var(--sw) * -0.12) 0}}
-.has-scene .win{{background:rgba(17,16,16,0.88);border-color:rgba(242,238,230,0.14);-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15)}}
-.has-scene .win .bar{{border-bottom-color:rgba(242,238,230,0.1)}}
-.has-scene .win .bar span{{background:rgba(28,26,24,0.8)}}
-.has-scene .row{{background:rgba(25,24,22,0.9)}}
-.shots{{display:flex;align-items:center;justify-content:center;height:100%;perspective:1200px}}
-.shot{{display:block;height:94%;width:auto;max-width:100%;aspect-ratio:600/1303;object-fit:cover;border-radius:26px;border:1px solid rgba(242,238,230,0.12);box-shadow:0 40px 80px rgba(0,0,0,0.6),0 0 60px rgba(255,79,31,0.18)}}
-.win{{height:100%;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#111010;border:1px solid #2E2C29;box-shadow:0 40px 80px rgba(0,0,0,0.55)}}
-.win .bar{{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid #24221F;font-size:12px;color:#8F897E}}
-.win .bar i{{width:9px;height:9px;border-radius:50%;background:#3A3733}}
-.win .bar b{{margin-left:8px;font-weight:600;color:#C9C4B9}}
-.win .bar span{{margin-left:auto;padding:3px 8px;border-radius:6px;background:#1C1A18;font-size:11px}}
-.win .body{{flex:1;min-height:0;padding:clamp(14px,1.6vw,22px);display:flex;flex-direction:column;gap:12px;font-size:clamp(12px,1vw,14px);color:#E6E1D6}}
-.row{{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#191816}}
-.row.muted{{color:#8F897E}}
-.row .lock{{display:inline-flex;align-items:center;gap:6px;color:{OR}}}
-.btn{{display:inline-block;padding:8px 14px;border-radius:999px;font-size:12px;border:1px solid #3A3733}}
-.btn.primary{{border-color:{OR};background:{OR};color:#150500;font-weight:700}}
-.ticks{{position:absolute;left:24px;right:24px;bottom:4%;margin:0;padding:0;list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;font-size:12px;font-weight:600;letter-spacing:0.04em}}
-.ticks li{{padding-top:10px;border-top:2px solid #2E2C29;color:#6E6A63}}
-@media (max-height:760px) and (min-width:761px){{.sm-hide{{display:none !important}}}}
-@media (max-width:480px){{.products-link{{display:none}}}}
-
-.contact{{padding:120px 24px 96px;text-align:center;background:{OR};color:#150500}}
-.contact .eyebrow{{color:#150500}}
-.contact h2{{margin:0 auto 32px;max-width:960px;font-family:Archivo,sans-serif;font-weight:900;letter-spacing:-0.04em;font-size:clamp(36px,6vw,92px);line-height:1}}
-.contact .mail{{display:inline-block;background:#0A0A0B;color:#F2EEE6;text-decoration:none;font-weight:600;font-size:18px;padding:16px 28px;border-radius:999px}}
-.contact .note{{margin:18px 0 0;font-size:14px;color:#3D1406}}
-.foot{{padding:40px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;font-size:14px;color:#A39E94}}
-.foot .brand{{font-weight:700;color:#F2EEE6}}
-.foot nav{{display:flex;flex-wrap:wrap;gap:8px 20px}}
-.foot nav a{{padding:10px 0;text-decoration:none}}
-.foot nav a:hover{{color:#F2EEE6}}
-.foot .social{{margin-left:auto;display:flex;gap:4px}}
-.foot .social a{{display:grid;place-items:center;width:44px;height:44px;border-radius:50%}}
-.foot .social a:hover{{color:#F2EEE6;background:#1C1A18}}
-.foot small{{width:100%;font-size:13px;color:#6E6A63}}
+.cap .k{{margin-bottom:8px;font-size:14px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:{OR}}}
+.cap .l{{font-size:clamp(17px,1.5vw,20px);line-height:1.5;color:#E6E1D6}}
+.cap .see{{display:inline-block;margin-top:18px;padding:13px 22px;border-radius:999px;background:#F2EEE6;color:#0A0A0B;font-size:15px;font-weight:700;text-decoration:none}}
+.hint{{position:absolute;right:24px;bottom:36px;z-index:12;margin:0;font-size:15px;color:#C9C4B9}}
+.endline{{position:absolute;left:24px;right:24px;bottom:9%;z-index:12;margin:0;text-align:center;font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(22px,2.6vw,36px);line-height:1.25;color:#F2EEE6}}
+.endline span{{display:block;margin-top:10px;font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;color:#C9C4B9}}
 '''
+
+css += LIGHT_CSS
 
 # ---------------------------------------------------------------- the fracture geometry
 cuts = [(21, 25, 19), (33, 29, 36), (46, 50, 43), (58, 54, 61), (69, 73, 66), (80, 77, 83)]
@@ -259,22 +268,9 @@ css += kf('hHabit', [('0%,37%', 'opacity:0;transform:scale(0.5);filter:blur(10px
 css += kf('hStrike', [('0%,45%', 'transform:scaleX(0);opacity:1'), ('50%,51%', 'transform:scaleX(1);opacity:1'), ('54%,100%', 'transform:scaleX(1);opacity:0')])
 css += kf('hYou', [('0%,52%', 'opacity:0;transform:scale(2.6)'), ('55%', 'opacity:1;transform:scale(0.94)'), ('57%,64%', 'opacity:1;transform:none'), ('69%,100%', 'opacity:0;transform:scale(1.1)')])
 css += kf('hRing', [('0%,53%', 'width:0;height:0;opacity:0'), ('54%', 'width:2vmin;height:2vmin;opacity:1'), ('64%,100%', 'width:160vmin;height:160vmin;opacity:0')])
-css += kf('hCap', [('0%,6%', 'opacity:1'), ('12%,100%', 'opacity:0')])
+css += kf('hCap', [('0%,6%', 'opacity:1;visibility:visible'), ('12%,100%', 'opacity:0;visibility:hidden')])
 css += kf('hHint', [('0%', 'opacity:1'), ('4%,100%', 'opacity:0')])
-css += kf('hEnd', [('0%,84%', 'opacity:0;transform:translateY(20px)'), ('90%,100%', 'opacity:1;transform:none')])
-for n, a in enumerate([86, 89, 92]):
-    css += kf(f'hC{n}', [(f'0%,{a}%', 'opacity:0;transform:translateY(30px)'), (f'{a + 5}%,100%', 'opacity:1;transform:none')])
-for n, (a, b) in enumerate([(9, 16), (16, 38), (38, 68), (68, 100)]):
-    st = []
-    if a > 0:
-        st.append((f'0%,{a - 1}%', 'opacity:0.35'))
-    st.append((f'{a}%,{b - 1}%', 'opacity:1'))
-    if b < 100:
-        st.append((f'{b}%,100%', 'opacity:0.35'))
-    css += kf(f'hAct{n}', st)
-
-chips = ''.join(f'<span class="t" style="animation-name: hC{n}"><b>0{n + 1}</b>{txt}</span>' for n, txt in enumerate(['AI-first', 'Disrupt the default', 'Meet people where they are']))
-acts = ''.join(f'<li class="t" style="animation-name: hAct{n}"><b style="color: {OR}">0{n + 1}</b> {t}</li>' for n, t in enumerate(['Pressure', 'Break', 'Reveal', 'Rebuild']))
+css += kf('hEnd', [('0%,84%', 'opacity:0;transform:translateY(20px)'), ('91%,100%', 'opacity:1;transform:none')])
 big = 'font-family: Archivo, sans-serif; font-weight: 900; font-size: calc(var(--rv) * 0.86); line-height: 1.1; letter-spacing: -0.04em'
 
 hero = f'''<section id="top" class="hero pin" aria-labelledby="hero-title">
@@ -295,10 +291,10 @@ hero = f'''<section id="top" class="hero pin" aria-labelledby="hero-title">
 </div>
 <div style="position: absolute; left: 0; right: 0; top: calc(var(--top) + var(--fs) * 1.6); height: 0">{embers}</div>
 <div style="position: absolute; left: 0; right: 0; top: calc(var(--top) + var(--fs) * 0.9); text-align: center">
-<p class="t" style="margin: 0 0 6px; font-family: Archivo, sans-serif; font-weight: 700; font-size: calc(var(--rv) * 0.3); letter-spacing: -0.02em; animation-name: hA">Markets are built around</p>
+<p class="t" style="margin: 0 0 6px; font-family: Archivo, sans-serif; font-weight: 700; font-size: calc(var(--rv) * 0.3); letter-spacing: -0.02em; animation-name: hA">Good apps are built around</p>
 <div style="position: relative; height: calc(var(--rv) * 0.95)">
 <span class="t" style="position: absolute; left: 50%; top: 50%; translate: -50% -50%; border-radius: 50%; border: 3px solid {OR}; animation-name: hRing"></span>
-<span class="t" style="position: absolute; left: 0; right: 0; top: 0; {big}; color: #8A857B; animation-name: hHabit">habit.<span class="t" style="position: absolute; left: calc(50% - var(--rv) * 1.45); width: calc(var(--rv) * 2.9); top: 52%; height: calc(var(--rv) * 0.08); background: {OR}; transform-origin: left center; animation-name: hStrike"></span></span>
+<span class="t" style="position: absolute; left: 0; right: 0; top: 0; {big}; color: #8A857B; animation-name: hHabit">features.<span class="t" style="position: absolute; left: calc(50% - var(--rv) * 2.25); width: calc(var(--rv) * 4.5); top: 52%; height: calc(var(--rv) * 0.08); background: {OR}; transform-origin: left center; animation-name: hStrike"></span></span>
 <span class="t" style="position: absolute; left: 0; right: 0; top: 0; {big}; color: {OR}; text-shadow: 0 0 40px rgba(255,79,31,0.55); animation-name: hYou">you.</span>
 </div>
 </div>
@@ -307,176 +303,92 @@ hero = f'''<section id="top" class="hero pin" aria-labelledby="hero-title">
 <div class="t" aria-hidden="true" style="position: absolute; inset: 0; z-index: 15; pointer-events: none; background: radial-gradient(circle at 50% 42%, #FFF6E6 0%, #FF9A4D 32%, rgba(255,79,31,0) 72%); animation-name: hFlash"></div>
 <nav class="nav" aria-label="Main">
 <a class="brand" href="#top">Brilliant Disruptions</a>
-<a class="products-link" href="#products">Products</a>
-<a class="cta" href="#contact">Contact</a>
+<a class="products-link" href="#apps">Our apps</a>
+<a class="cta" href="#contact">Say hello</a>
 </nav>
-<ol class="acts" aria-hidden="true">{acts}</ol>
-<div class="t cap" style="animation-name: hCap"><p style="margin-bottom: 6px; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {OR}">An AI-first company</p><p style="font-size: 16px; line-height: 1.5; color: #C9C4B9">We build the software the world doesn't know it needs yet.</p></div>
-<p class="t hint" aria-hidden="true" style="animation-name: hHint">Scroll to break it ↓</p>
-<p class="t endline" style="animation-name: hEnd">We break markets open. Then we rebuild them around people.</p>
-<div class="chips">{chips}</div>
+<div class="t cap" style="animation-name: hCap"><p class="k">Apps for real life</p><p class="l">We make friendly apps for the moments that matter: a wedding, a Friday night, a clear sky, a Monday morning.</p><a class="see" href="#apps">See our apps</a></div>
+<p class="t hint" aria-hidden="true" style="animation-name: hHint">Or scroll to break it open ↓</p>
+<p class="t endline" style="animation-name: hEnd">We build apps around people.<span aria-hidden="true">Here are a few ↓</span></p>
 </div>
 </section>'''
 
-# ---------------------------------------------------------------- builds: one product at a time, on carved slabs
-LOCK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+# ---------------------------------------------------------------- the apps, in each app's own words
+# The words for Woven and Moedim follow their playbooks in Marketing MCP (voice, promise, claims,
+# do and don't). Keep them in step with the playbook: no feature, price or platform that is not in
+# its claims. LookUp and Tiltwake have no playbook yet; their lines say only what the apps do.
+WOVEN_STORE = 'https://apps.apple.com/us/app/woven-wedding-guest-updates/id6799511570'
+MOEDIM_STORE = 'https://apps.apple.com/app/id6818872290'
 
 
-def win(title, body):
-    # an illustration of the product's screen, drawn in HTML; the numbers in it are made up
-    return (f'<div class="win" role="img" aria-label="Illustration of the {title.split(" · ")[0]} screen, with sample data"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><b>{title}</b><span>Sample data</span></div>'
-            f'<div class="body" aria-hidden="true">{body}</div></div>')
+def phones(a, a_alt, b, b_alt, w=600, h=1303):
+    img = '<img src="{}" alt="{}" width="{}" height="{}" loading="lazy" decoding="async">'
+    return '<div class="phones">' + img.format(a, a_alt, w, h) + img.format(b, b_alt, w, h) + '</div>'
 
 
-clearance = win('Clearance · Ask', f'''<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid #3A3733; background: #0C0B0B"><span style="color: #8F897E">Ask</span><b style="font-weight: 600">Revenue by region, last quarter</b><span style="margin-left: auto; width: 26px; height: 26px; border-radius: 8px; background: {OR}; display: grid; place-items: center; color: #150500; font-weight: 700">↑</span></div>
-<div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; color: #A39E94"><span style="padding: 4px 9px; border-radius: 999px; background: #1C1A18">Metric · revenue (finance definition)</span><span style="padding: 4px 9px; border-radius: 999px; background: #1C1A18">Your role · Sales, Europe</span></div>
-<div class="row"><span>Europe</span><b>$2.9M</b></div>
-<div class="row"><span>North America</span><b>$4.2M</b></div>
-<div class="row muted"><span>Asia Pacific</span><span class="lock">{LOCK} Not in your access</span></div>
-<div class="row muted sm-hide"><span>Latin America</span><span class="lock">{LOCK} Not in your access</span></div>''')
-
-
-def step(name, who, state, hot=False, cls=''):
-    dot = OR if hot else ('#6FCF8E' if state == 'Done' else '#3A3733')
-    box = f'background: rgba(255,79,31,0.12); border: 1px solid {OR}' if hot else 'background: #191816; border: 1px solid transparent'
-    return (f'<div class="{cls}" style="display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; {box}">'
-            f'<span style="width: 10px; height: 10px; border-radius: 50%; flex: none; background: {dot}"></span>'
-            f'<span style="flex: 1"><b style="font-weight: 600">{name}</b><br><span style="font-size: 11px; color: #8F897E">{who}</span></span><span style="font-size: 12px; color: {OR if hot else "#A39E94"}">{state}</span></div>')
-
-
-launch = win('Launch System · Spring launch', step('Market research', 'Research agent', 'Done', cls='sm-hide') + step('Positioning brief', 'Strategy agent', 'Done') +
-             step('Gate 1 · Approve positioning', 'You', 'Waiting for you', True) +
-             '<div style="display: flex; gap: 8px; padding-left: 22px"><span class="btn primary">Approve</span><span class="btn">Request changes</span></div>' +
-             step('Launch assets', 'Creative agent', 'Queued') + step('Schedule and publish', 'Launch agent', 'Queued', cls='sm-hide'))
-
-
-def shot(src, alt, tilt=-12, extra='', cls=''):
-    return f'<img class="shot{" " + cls if cls else ""}" src="{src}" alt="{alt}" width="600" height="1303" loading="lazy" decoding="async" style="transform: rotateY({tilt}deg); {extra}">'
-
-
-def shots(*imgs, cls=''):
-    return f'<div class="shots{" " + cls if cls else ""}">' + ''.join(imgs) + '</div>'
-
-
-def pair(back, back_alt, front, front_alt, cls=''):
-    # two real screens of the app, one turned behind the other
-    return shots(shot(back, back_alt, 16, 'margin-right: -6vw; translate: 0 4%'), shot(front, front_alt, -12, 'position: relative'), cls=cls)
-
-
-BUILDS = [
-    ('Teams', 'Data', 'In development', 'Clearance', 'Ask for numbers by name. Everyone sees only what they are allowed to.',
-     ['A semantic layer: one agreed definition for every metric', 'Role-based access built in, not bolted on'], clearance, None),
-    ('Teams', 'Marketing', 'In development', 'Launch System', 'An agent team runs the launch. People approve at the gates.',
-     ['Research, positioning, assets and scheduling, handled by agents', 'Nothing ships past a gate without a person'], launch, None),
-    ('People', 'Weddings', '', 'Woven', 'Every wedding update in one place.',
-     ['Guest list, RSVPs and the day itself', 'Nudge the guests who have not replied'], pair(f'{IMG}woven-home.jpg', 'Woven: the couple\'s home screen, with the guest list and RSVPs',
-          f'{IMG}woven-day.jpg', 'Woven on the day itself: what is happening now and what comes next', 'nudge'), None),
-    ('People', 'Sky', '', 'LookUp', 'Sky alerts, just in time.',
-     ['ISS flyovers, aurora and Starlink trains', 'Tells you if tonight is worth stepping outside'], pair(f'{IMG}lookup-tonight.jpg', 'LookUp: when to go out tonight and where to look',
-          f'{IMG}lookup-sky.jpg', 'LookUp: the sky map, with the planets up tonight'), None),
-    ('People', 'Faith', '', 'Moedim', 'Shabbat and the feasts, where you are.',
-     ['The Hebrew date and prayer times for your location', 'Reminders before candle lighting'], pair(f'{IMG}moedim-today.jpg', 'Moedim: today, with the Hebrew date, prayer times and candle lighting',
-          f'{IMG}moedim-feasts.jpg', 'Moedim: the feasts and seasons of the year'), None),
-    ('People', 'Mornings', '', 'Tiltwake', "The alarm you can't sleep through.",
-     ['Rings through Silent and Focus', 'Tilt your phone through a maze to stop it'],
-     pair('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm',
-          'tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm'), 'tiltwake/'),
+APPS = [
+    ('woven', 'Woven', 'For your wedding', 'Be engaged. Not on call.',
+     "You love your guests. They're also a lot. Woven keeps your guest list, RSVPs and every update in one place, so you say it once and put your phone down.",
+     ['“Is there parking?” Say it once, to everyone', 'Guests can only reply if you let them', 'Free to try, on iPhone'],
+     f'<a class="go" href="{WOVEN_STORE}">Get Woven on the App Store</a>',
+     phones(f'{IMG}woven-home.jpg', "Woven: the couple's home screen, with the guest list and who has replied",
+            f'{IMG}woven-day.jpg', 'Woven on the wedding day: what is happening now and what comes next')),
+    ('moedim', 'Moedim', 'For Shabbat and the feasts', 'Be ready, with time to spare.',
+     "Open Moedim on any day and it tells you what's coming, what to read, and your next step. You don't have to do it all. This Friday, light two candles. We'll tell you when.",
+     ['Candle-lighting times for where you live', 'The calendar and all 24 festival guides are free', 'No streaks, no guilt, no ads'],
+     f'<a class="go" href="{MOEDIM_STORE}">Get Moedim on the App Store</a><a class="more" href="https://moedim.app">moedim.app</a><p class="note">On iPhone now. Android is coming soon.</p>',
+     phones(f'{IMG}moedim-today.jpg', 'Moedim: today, with the Hebrew date, prayer times and candle lighting',
+            f'{IMG}moedim-feasts.jpg', 'Moedim: the feasts and seasons of the year')),
+    ('lookup', 'LookUp', 'For clear nights', 'Know when to step outside.',
+     "The space station is about to pass over your house. LookUp tells you just in time: when to go out, and where to look.",
+     ['Space station flyovers, aurora and Starlink trains', 'Tells you if tonight is worth it'],
+     '',
+     phones(f'{IMG}lookup-tonight.jpg', 'LookUp: when to go out tonight and where to look',
+            f'{IMG}lookup-sky.jpg', 'LookUp: the sky map, with the planets up tonight')),
+    ('tiltwake', 'Tiltwake', 'For heavy sleepers', "The alarm you can't sleep through.",
+     "You can't just tap Stop. You pick up your phone and tilt a marble through a maze. By the time you reach the exit, you're awake.",
+     ['Rings even when your phone is on Silent', 'A new maze every time'],
+     '<a class="go" href="tiltwake/">See how Tiltwake works</a><span class="soon">Coming soon to the App Store</span>',
+     phones('tiltwake/shots/02-rings-through-silent.jpg', 'Tiltwake: the Today screen with the next alarm',
+            'tiltwake/shots/01-tilt-to-stop.jpg', 'Tiltwake: the maze you tilt through to stop the alarm', 517, 1130)),
 ]
-# a Nano Banana render behind each build that has one: a stone-and-magma setting, never a fake screen
-SCENES = {'Clearance': 'clearance', 'Launch System': 'launch', 'Woven': 'woven', 'LookUp': 'lookup', 'Moedim': 'moedim', 'Tiltwake': 'tiltwake'}
-N = len(BUILDS)
-# in vh of scroll: the run-in, each build held in focus, the move to the next, and the run-out
-INTRO_VH, DWELL_VH, MOVE_VH, TAIL_VH = 36, 50.4, 39.6, 3.6
-BUILDS_VH = INTRO_VH + N * DWELL_VH + (N - 1) * MOVE_VH + TAIL_VH
-INTRO, DWELL, MOVE = (v * 100 / BUILDS_VH for v in (INTRO_VH, DWELL_VH, MOVE_VH))
-css += f'.builds{{height:{BUILDS_VH:.0f}vh}}\n'
-EASE = 'animation-timing-function:cubic-bezier(.7,0,.3,1)'
-focus = []
-t = INTRO
-for k in range(N):
-    focus.append((t, t + DWELL))
-    t += DWELL + MOVE
-track = [('0%', 'transform:translateX(0)')]
-for k, (a, b) in enumerate(focus):
-    track.append((f'{a:.2f}%,{b:.2f}%', f'transform:translateX(calc(var(--step) * -{k}));{EASE}'))
-track.append(('100%', f'transform:translateX(calc(var(--step) * -{N - 1}))'))
-css += kf('bTrack', track)
-css += kf('bHead', [('0%', 'opacity:0;transform:translateY(24px)'), ('4%,100%', 'opacity:1;transform:none')])
-first_people = next(k for k, b in enumerate(BUILDS) if b[0] == 'People')
-half = (focus[first_people - 1][1] + focus[first_people][0]) / 2
-css += kf('bTeams', [('0%', 'opacity:0'), ('3%', 'opacity:1'), (f'{half - 1:.1f}%', 'opacity:1'), (f'{half + 1:.1f}%,100%', 'opacity:0')])
-css += kf('bPeople', [('0%', 'opacity:0'), (f'{half - 1:.1f}%', 'opacity:0'), (f'{half + 1:.1f}%,100%', 'opacity:1')])
-SIDE_IN = 'transform:rotateY(-26deg) translateZ(-180px) scale(0.92)'
-SIDE_OUT = 'transform:rotateY(26deg) translateZ(-180px) scale(0.92)'
-RISE = 'opacity:0;transform:translateY(40%) rotateX(30deg) scale(0.9)'
-slabs, ticks = '', ''
-for k, (grp, cat, st, name, line, pts, visual, link) in enumerate(BUILDS):
-    a, b = focus[k]
-    pa = focus[k - 1][1] if k else 0
-    nb = focus[k + 1][0] if k < N - 1 else 100
-    # the first two slabs rise into place during the intro; the rest wait, turned away, off to the right
-    if k == 0:
-        stops = [('0%', RISE)]
-    elif k == 1:
-        stops = [('0%', RISE), ('4%', f'opacity:1;{SIDE_IN}'), (f'{pa:.2f}%', f'opacity:1;{SIDE_IN}')]
-    else:
-        stops = [(f'0%,{pa:.2f}%', f'opacity:1;{SIDE_IN}')]
-    stops.append((f'{a:.2f}%,{b:.2f}%', f'opacity:1;transform:none;{EASE}'))
-    stops.append((f'{nb:.2f}%,100%', f'opacity:1;{SIDE_OUT}') if k < N - 1 else ('100%', 'opacity:1;transform:none'))
-    css += kf(f'bS{k}', stops)
-    css += kf(f'bDim{k}', [(f'0%,{pa:.2f}%', 'opacity:0.62'), (f'{a:.2f}%,{b:.2f}%', 'opacity:0')] + ([(f'{nb:.2f}%,100%', 'opacity:0.62')] if k < N - 1 else [('100%', 'opacity:0')]))
-    css += kf(f'bSeam{k}', [(f'0%,{pa + (a - pa) * 0.6:.2f}%', 'transform:scaleX(0)'), (f'{a:.2f}%,{b:.2f}%', 'transform:scaleX(1)')] + ([(f'{nb:.2f}%,100%', 'transform:scaleX(0)')] if k < N - 1 else [('100%', 'transform:scaleX(1)')]))
-    css += kf(f'bVis{k}', [(f'0%,{pa + (a - pa) * 0.4:.2f}%', 'opacity:0;transform:translateY(14%) scale(0.94)'), (f'{a:.2f}%,{b:.2f}%', 'opacity:1;transform:none')] + ([(f'{nb:.2f}%,100%', 'opacity:0.4;transform:translateY(-6%) scale(0.96)')] if k < N - 1 else [('100%', 'opacity:1;transform:none')]))
-    css += kf(f'bTick{k}', [(f'0%,{pa + (a - pa) * 0.5:.2f}%', 'color:#6E6A63;border-color:#2E2C29'), (f'{a:.2f}%,{b:.2f}%', f'color:#F2EEE6;border-color:{OR}')] + ([(f'{nb - (nb - b) * 0.5:.2f}%,100%', 'color:#6E6A63;border-color:#2E2C29')] if k < N - 1 else [('100%', f'color:#F2EEE6;border-color:{OR}')]))
-    pill = f'<span class="pill{" live" if st == "Live" else ""}">{st}</span>' if st else ''
-    lis = ''.join(f'<li>{p}</li>' for p in pts)
-    cta = f'<a class="go" href="{link}">See {name} →</a>' if link else ''
-    sc = SCENES.get(name)
-    scene = (f'<img class="scene" src="{IMG}scene-{sc}.webp" srcset="{IMG}scene-{sc}-sm.webp 768w, {IMG}scene-{sc}.webp 1344w" '
-             f'sizes="(max-width: 760px) 100vw, min(1080px, 80vw)" alt="" width="1344" height="756" loading="lazy" decoding="async">\n') if sc else ''
-    slabs += f'''<article class="t slab{" has-scene" if sc else ""}" style="animation-name: bS{k}" aria-labelledby="b{k}">
-{scene}<span class="t seam" aria-hidden="true" style="animation-name: bSeam{k}"></span>
+apps = ''
+for k, (cls, name, who, head, say, good, get, vis) in enumerate(APPS):
+    lis = ''.join(f'<li>{g}</li>' for g in good)
+    apps += f'''<article class="app {cls}{" flip" if k % 2 else ""} rise" aria-labelledby="a{k}">
 <div class="copy">
-<p class="meta" style="margin: 0"><b>{k + 1:02d}</b><span>{grp} · {cat}</span>{pill}</p>
-<h3 id="b{k}" class="stone-text">{name}</h3>
-<p class="line">{line}</p>
-<ul>{lis}</ul>
-{cta}</div>
-<div class="t vis" style="animation-name: bVis{k}">{visual}</div>
-<span class="t dim" aria-hidden="true" style="animation-name: bDim{k}"></span>
+<p class="tag"><b>{name}</b>{who}</p>
+<h3 id="a{k}">{head}</h3>
+<p class="say">{say}</p>
+<ul class="good">{lis}</ul>
+{f'<div class="get">{get}</div>' if get else ''}
+</div>
+{vis}
 </article>
 '''
-    ticks += f'<li class="t" style="animation-name: bTick{k}">{name}</li>'
 
-builds = f'''<section id="products" class="builds pin" aria-labelledby="products-title">
-<div class="stage">
-<div class="bg" aria-hidden="true"></div>
-<div class="shade" aria-hidden="true"></div>
-<div class="t head" style="animation-name: bHead">
-<div><p class="eyebrow">What we're building</p>
-<h2 id="products-title">Then we build.</h2></div>
-<p class="chapter" aria-hidden="true"><span class="t" style="animation-name: bTeams">For the teams doing the work</span><span class="t" style="animation-name: bPeople">For people, in their real day</span></p>
-</div>
-<div class="track-wrap">
-<div class="t track" style="animation-name: bTrack">
-{slabs}</div>
-</div>
-<ol class="ticks" aria-hidden="true">{ticks}</ol>
-</div>
-</section>'''
-
-# ---------------------------------------------------------------- the rest of the page
-BELIEFS = [
-    ('AI-first.', "AI isn't a feature we bolt on at the end. It's how we research, design, build and launch everything we make."),
-    ('Disrupt the default.', "If a market only works because it has always worked that way, it's ready for something better. We go and build it."),
-    ('Meet people where they are.', "On their phone, inside their team's tools, in the real moments of their day. We build for there, not for the demo."),
+# ---------------------------------------------------------------- for teams, and how we work
+TOOLS = [
+    ('clearance', 'Clearance', 'Ask for a number. Get one answer.',
+     "Ask your company's numbers a question in plain words. Everyone gets the same answer, and each person sees only what they're allowed to see."),
+    ('launch', 'Launch System', 'AI does the legwork. You make the calls.',
+     'Getting a product out the door is a hundred small jobs. Launch System hands the research, the writing and the scheduling to AI, and nothing goes out until a person says yes.'),
 ]
-beliefs = ''.join(f'''<article class="rise" style="animation-range: entry {i * 12}% cover {26 + i * 6}%">
-<p class="n">0{i + 1}</p>
-<h3>{h}</h3>
-<p>{p}</p>
+tools = ''.join(f'''<article class="tool rise">
+<img src="{IMG}scene-{sc}.webp" srcset="{IMG}scene-{sc}-sm.webp 768w, {IMG}scene-{sc}.webp 1344w" sizes="(max-width: 760px) 100vw, 560px" alt="" width="1344" height="756" loading="lazy" decoding="async">
+<div>
+<p class="tag"><b>{name}</b>In the works</p>
+<h3>{head}</h3>
+<p>{say}</p>
+</div>
 </article>
-''' for i, (h, p) in enumerate(BELIEFS))
+''' for sc, name, head, say in TOOLS)
+
+HOW = [
+    ('Start with one real moment.', "A phone that won't stop buzzing. A Friday when the house isn't ready. Every app we make starts with a moment like that, in one person's day."),
+    ('Ask why it has to be this way.', "A lot of things only work the way they do because they always have. When there's a kinder way, we go and build it."),
+    ('AI does the heavy lifting. People decide.', "We use AI in everything we make. It's how we get so much built. A person still decides what's good enough to put in your hands."),
+]
+how = ''.join(f'<article class="rise"><h3>{h}</h3><p>{p}</p></article>\n' for h, p in HOW)
 
 GH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>'
 X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
@@ -484,24 +396,39 @@ LI = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-h
 
 body = f'''<div class="page">
 {hero}
-<section class="statement" aria-label="What we believe">
-<p class="fill">Markets are built around habit. We're an AI-first company, and we rebuild them around the people in them, wherever those people actually are.</p>
+<main class="light">
+<section class="hello wrap" aria-labelledby="hello-title">
+<p class="kicker rise">Hello, we're Brilliant Disruptions</p>
+<h2 id="hello-title" class="rise">We make apps for real life.</h2>
+<p class="lede rise">Not for demos. For the group chat asking about parking again, the Friday the house isn't ready yet, the alarm you slept through, and the night the space station passes right over your roof.</p>
 </section>
-<section class="beliefs" aria-labelledby="beliefs-title">
-<h2 id="beliefs-title" class="eyebrow rise">What we stand for</h2>
-<div class="grid">
-{beliefs}</div>
+<section id="apps" class="apps wrap" aria-label="Our apps">
+{apps}</section>
+<section class="teams" aria-labelledby="teams-title">
+<div class="wrap">
+<p class="kicker">Also in the workshop</p>
+<h2 id="teams-title">And two for teams at work.</h2>
+<p class="lede">We're still building these. They're for the people who keep a business running.</p>
+<div class="duo">
+{tools}</div>
+</div>
 </section>
-{builds}
+<section class="how wrap" aria-labelledby="how-title">
+<p class="kicker">How we work</p>
+<h2 id="how-title">Built around people.</h2>
+<div class="three">
+{how}</div>
+</section>
+</main>
 <section id="contact" class="contact" aria-labelledby="contact-title">
-<p class="eyebrow">Start a conversation</p>
-<h2 id="contact-title">Ready to build something the world isn't ready for?</h2>
+<h2 id="contact-title">Say hello.</h2>
+<p class="lede">Got an idea, a question, or something one of our apps should do better? We'd love to hear it.</p>
 <a class="mail js-email" href="#contact" data-u="hello" data-d="brilliantdisruptions" data-t="com">hello&#64;brilliantdisruptions&#46;com</a>
-<p class="note">We respond within 24 hours.</p>
+<p class="note">We reply within a day.</p>
 </section>
 <footer class="foot">
 <span class="brand">Brilliant Disruptions</span>
-<nav aria-label="Products"><a href="tiltwake/">Tiltwake</a></nav>
+<nav aria-label="Our apps"><a href="{WOVEN_STORE}">Woven</a><a href="https://moedim.app">Moedim</a><a href="tiltwake/">Tiltwake</a></nav>
 <div class="social">
 <a href="https://github.com/Brilliant-disruptions" target="_blank" rel="noopener noreferrer" aria-label="GitHub">{GH}</a>
 <a href="https://twitter.com/BrilliantDisrupt" target="_blank" rel="noopener noreferrer" aria-label="X (Twitter)">{X}</a>
@@ -512,52 +439,37 @@ body = f'''<div class="page">
 </div>'''
 
 # ---------------------------------------------------------------- phones, and the still version
-LIST = '''{p}.builds{{height:auto}}
-{p}.builds .stage{{position:relative;height:auto;overflow:visible;padding:96px 20px 72px}}
-{p}.builds .head{{position:relative;inset:auto;display:block;max-width:1080px;margin:0 auto 32px}}
-{p}.builds .chapter,{p}.builds .ticks,{p}.builds .dim{{display:none}}
-{p}.builds .track-wrap{{position:static;perspective:none}}
-{p}.builds .track{{position:static;flex-direction:column;gap:20px;transform-style:flat}}
-{p}.builds .t{{animation:none !important}}
-{p}.slab{{width:100%;height:auto;grid-template-rows:auto;max-width:1080px;margin:0 auto}}
-{p}.slab .go{{margin-top:8px}}
-{p}.shots{{height:min(520px,110vw)}}
-{p}.win{{height:auto}}
-'''
-css += '\n/* Phones: the hero keeps its sequence; the builds become a list */\n@media (max-width:760px){\n'
-css += '.hero{height:620vh}.hero .stage{--top:26%;--rv:min(21vw,110px)}\n.acts{display:none}\n.nav{padding:14px 18px}\n'
-css += '.cap{bottom:72px;right:24px}.hint{left:24px;right:auto;bottom:28px}\n.endline{bottom:calc(6% + 112px)}\n.chips{gap:8px}.chips span{padding:10px 14px;font-size:13px}\n'
-css += '.quarry{background-image:url(' + IMG + 'quarry-sm.jpg)}\n.statement{padding:96px 20px 80px}.beliefs{padding:0 20px 96px}\n'
-css += LIST.format(p='') + '.slab{grid-template-columns:minmax(0,1fr)}\n.builds .slab{animation:rise 1ms linear both !important;animation-timeline:view() !important;animation-range:entry 0% cover 22% !important}\n'
-css += '.shots.nudge{translate:none}\n.slab .scene{top:auto;height:64%;object-position:68% 50%}\n.slab.has-scene::before{background:linear-gradient(180deg,#121110 0%,#121110 36%,rgba(18,17,16,0.55) 52%,rgba(18,17,16,0.1) 72%,rgba(18,17,16,0.5) 100%)}\n}\n'
+css += '\n/* Phones: a shorter hero, with the words stacked */\n@media (max-width:760px){\n'
+css += '.hero{height:400vh}.hero .stage{--top:24%;--rv:min(19vw,104px)}\n.nav{padding:14px 18px}\n'
+css += '.cap{left:20px;right:20px;bottom:64px}.hint{left:20px;right:auto;bottom:24px}\n.endline{bottom:12%}\n'
+css += '.quarry{background-image:url(' + IMG + 'quarry-sm.jpg)}\n}\n'
 STILL = '''{p}.hero{{height:auto}}
 {p}.hero .stage{{position:relative}}
 {p}.t{{animation-timeline:auto !important;animation-play-state:paused !important;animation-delay:calc(var(--poster) * -1ms) !important}}
-{p}.acts,{p}.hint{{display:none}}
+{p}.hint{{display:none}}
 {p}.rise{{animation:none !important}}
-{p}.fill{{animation:none !important;background-position:0 0 !important}}
 '''
 css += '\n/* Still version: no scroll-driven animation support, or reduced motion asked for */\n'
-css += '@supports not (animation-timeline: view()){\n' + STILL.format(p=':root ') + LIST.format(p=':root ') + '}\n'
-css += '@media (prefers-reduced-motion: reduce){\n' + STILL.format(p=':root ') + LIST.format(p=':root ') + '}\n'
+css += '@supports not (animation-timeline: view()){\n' + STILL.format(p=':root ') + '}\n'
+css += '@media (prefers-reduced-motion: reduce){\n' + STILL.format(p=':root ') + '}\n'
 
 html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brilliant Disruptions — AI-First Software Studio</title>
-<meta name="description" content="We build the software the world doesn't know it needs yet. An AI-first studio rebuilding markets around the people in them.">
+<title>Brilliant Disruptions — Apps for real life</title>
+<meta name="description" content="We make friendly apps for the moments that matter: Woven for your wedding guests, Moedim for Shabbat and the feasts, LookUp for the night sky and Tiltwake for mornings.">
 <meta name="theme-color" content="#0A0A0B">
-<meta property="og:title" content="Brilliant Disruptions">
-<meta property="og:description" content="We build the software the world doesn't know it needs yet.">
+<meta property="og:title" content="Brilliant Disruptions — Apps for real life">
+<meta property="og:description" content="Friendly apps for the moments that matter: a wedding, a Friday night, a clear sky, a Monday morning.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://brilliantdisruptions.com">
 <meta property="og:image" content="https://brilliantdisruptions.com/img/home/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;600;700&display=swap">
 <link rel="preload" as="image" href="{IMG}quarry.jpg" media="(min-width: 761px)">
 <link rel="preload" as="image" href="{IMG}quarry-sm.jpg" media="(max-width: 760px)">
 <link rel="stylesheet" href="css/home.css">
